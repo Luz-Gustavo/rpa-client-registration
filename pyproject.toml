@@ -1,0 +1,15 @@
+[project]
+name = "rpa-client-registration"
+version = "1.0.0"
+description = "Corporate RPA project using Selenium and Python."
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.black]
+line-length = 88
+
+[tool.isort]
+profile = "black"
