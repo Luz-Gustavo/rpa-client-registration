@@ -122,17 +122,57 @@ class ClientRegistrationBot:
             NoSuchElementException,
             WebDriverException,
         ) as exc:
-            screenshot_path = self._take_screenshot(client.name)
+            self._handle_automation_failure(
+                client,
+                exc,
+            )
 
+    def _handle_automation_failure(
+        self,
+        client: Client,
+        error: Exception,
+    ) -> None:
+        """
+        Handle an automation failure by capturing evidence and logging it.
+
+        Args:
+            client: Client being processed.
+            error: Original automation exception.
+
+        Raises:
+            AutomationError: Always raised after handling the failure.
+        """
+        screenshot_path: Path | None = None
+
+        try:
+            screenshot_path = self._take_screenshot(
+                client.name,
+            )
+
+        except Exception:
             logger.exception(
-                "Erro ao cadastrar cliente '%s'. Screenshot: %s",
+                "Não foi possível capturar screenshot "
+                "do cliente '%s'.",
+                client.name,
+            )
+
+        if screenshot_path is not None:
+            logger.error(
+                "Falha na automação do cliente '%s'. "
+                "Screenshot: %s",
                 client.name,
                 screenshot_path,
             )
+        else:
+            logger.error(
+                "Falha na automação do cliente '%s'. "
+                "Screenshot indisponível.",
+                client.name,
+            )
 
-            raise AutomationError(
-                f"Falha no cadastro do cliente '{client.name}'."
-            ) from exc
+        raise AutomationError(
+            f"Falha no cadastro do cliente '{client.name}'."
+        ) from error
 
     def _fill_form(self, client: Client) -> None:
         """Fill all registration form fields."""
